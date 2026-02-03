@@ -40,22 +40,38 @@ export default function Home() {
           justifyContent: 'center',
           flexWrap: 'wrap'
         }}>
-          <Link
-            href="/login"
-            style={{
-              padding: '15px 40px',
-              background: 'white',
-              color: '#667eea',
-              textDecoration: 'none',
-              borderRadius: '8px',
-              fontWeight: '600',
-              fontSize: '1.1rem',
-              display: 'inline-block',
-              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            Get Started
-          </Link>
+            <Link
+              href="/login"
+              style={{
+                padding: '15px 40px',
+                background: 'white',
+                color: '#667eea',
+                textDecoration: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '1.1rem',
+                display: 'inline-block',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+              }}
+            >
+              Get Started
+            </Link>
+            <Link
+              href="/chat"
+              style={{
+                padding: '15px 40px',
+                background: 'white',
+                color: '#764ba2',
+                textDecoration: 'none',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '1.1rem',
+                display: 'inline-block',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+              }}
+            >
+              Chat
+            </Link>
         </div>
       </div>
     </div>

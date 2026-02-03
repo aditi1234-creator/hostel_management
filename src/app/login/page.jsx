@@ -2,8 +2,12 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+
+
 
 export default function Login() {
+  const router = useRouter();
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -12,17 +16,64 @@ export default function Login() {
   const supabase = createClient()
 
   async function handleSignIn() {
+    
     console.log("Signing in");
     //Step 1 - create the supabase client
     //Step 2 - sign in the user
+     try {
+    setError('')
+
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    if (signInError) {
+      setError(`❌ ${signInError.message}`)
+      return
+    }
+
+    setError('✅ Sign in successful! Redirecting...')
+    router.push("/dashboard");
+
+  } catch (err) {
+    setError(`❌ ${err.message}`)
+  }
+
     //Step 3 - redirect to the dashboard
     //Step 4 - show a success message
   }
 
   async function handleSignUp() {
     console.log("Signing up");
-    //Step 1 - create the supabase client
+    //Step 1 - create the supabase client-Done
     //Step 2 - sign up the user
+    try{
+      setError("")
+    const {data,error:signUpError}=await supabase.auth.signUp({
+      email,
+      password,
+    })
+    if (signUpError) {
+      setError(`❌ ${signUpError.message}`)
+      return;
+    }else{
+      
+      setError("✅ Email sent successful! Redirecting...");
+      router.push("/login");
+    }
+  }
+
+//   if(data.user && data.user.identities && data.user.identities.length ===0 ) {
+//     setError("❌User already exists.Please use a different email or sign in instead.");
+//     return ;
+//   }
+//   setError("✅ Email sent successful! Redirecting...");
+//   router.push("/login");
+// }
+  catch(error){
+     setError(`❌An error occurred: ${error.message}`)
+  }
     //Step 3 - redirect to the dashboard
     //Step 4 - show a success message
     //Step 5 - show an error message if the user already exists
@@ -176,5 +227,5 @@ export default function Login() {
         </div>
       </div>
     </>
-  )
+  );
 }
