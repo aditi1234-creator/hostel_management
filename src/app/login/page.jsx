@@ -1,231 +1,225 @@
-'use client'
 
-import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+"use client";
 
-
+import { useState } from "react";
+import { supabase } from "../../lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSignUp, setIsSignUp] = useState(false);
   const router = useRouter();
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
 
-  //Step 1 - create the supabase client
-  const supabase = createClient()
+  const handleAuth = async (e) => {
+    e.preventDefault();
 
-  async function handleSignIn() {
-    
-    console.log("Signing in");
-    //Step 1 - create the supabase client
-    //Step 2 - sign in the user
-     try {
-    setError('')
+    const { error } = isSignUp
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
 
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-
-    if (signInError) {
-      setError(`❌ ${signInError.message}`)
-      return
+    if (!error) {
+      router.push("/dashboard");
+    } else {
+      alert(error.message);
     }
-
-    setError('✅ Sign in successful! Redirecting...')
-    router.push("/dashboard");
-
-  } catch (err) {
-    setError(`❌ ${err.message}`)
-  }
-
-    //Step 3 - redirect to the dashboard
-    //Step 4 - show a success message
-  }
-
-  async function handleSignUp() {
-    console.log("Signing up");
-    //Step 1 - create the supabase client-Done
-    //Step 2 - sign up the user
-    try{
-      setError("")
-    const {data,error:signUpError}=await supabase.auth.signUp({
-      email,
-      password,
-    })
-    if (signUpError) {
-      setError(`❌ ${signUpError.message}`)
-      return;
-    }else{
-      
-      setError("✅ Email sent successful! Redirecting...");
-      router.push("/login");
-    }
-  }
-
-//   if(data.user && data.user.identities && data.user.identities.length ===0 ) {
-//     setError("❌User already exists.Please use a different email or sign in instead.");
-//     return ;
-//   }
-//   setError("✅ Email sent successful! Redirecting...");
-//   router.push("/login");
-// }
-  catch(error){
-     setError(`❌An error occurred: ${error.message}`)
-  }
-    //Step 3 - redirect to the dashboard
-    //Step 4 - show a success message
-    //Step 5 - show an error message if the user already exists
-  }
+  };
 
   return (
-    <>
-      <style>{`
-        input::placeholder {
-          color: #999;
-          opacity: 1;
+    <div className="container">
+      <div className="card">
+
+        {/* 🔙 Magical Back Button */}
+        <button className="back-btn" onClick={() => router.push("/")}>
+          ← Back
+        </button>
+
+        <h1 className="title">
+          {isSignUp ? "🪄 Join Hogwarts" : "🧙 Student Login"}
+        </h1>
+
+        <p className="subtitle">
+          Enter the Magical Hostel Realm
+        </p>
+
+        <form onSubmit={handleAuth}>
+          <input
+            type="email"
+            placeholder="Owl Mail (Email)"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Secret Spell (Password)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          <button type="submit" className="primary-btn">
+            {isSignUp ? "✨ Create Account" : "⚡ Enter Hogwarts"}
+          </button>
+        </form>
+
+        <button
+          className="switch-btn"
+          onClick={() => setIsSignUp(!isSignUp)}
+        >
+          {isSignUp
+            ? "Already a wizard? Login"
+            : "New wizard? Create account"}
+        </button>
+      </div>
+
+      <style jsx>{`
+        .container {
+          min-height: 100vh;
+          width: 100vw;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background: radial-gradient(circle at top, #1b2735, #090a0f);
+          font-family: "Cinzel", serif;
+          position: relative;
+          overflow: hidden;
         }
-        input::-webkit-input-placeholder {
-          color: #999;
+
+        /* ✨ Magical Glow Background */
+        .container::before {
+          content: "";
+          position: absolute;
+          width: 600px;
+          height: 600px;
+          background: radial-gradient(circle, rgba(255,215,0,0.15), transparent 70%);
+          animation: glow 5s infinite alternate;
         }
-        input::-moz-placeholder {
-          color: #999;
-          opacity: 1;
+
+        @keyframes glow {
+          from {
+            transform: scale(1);
+            opacity: 0.5;
+          }
+          to {
+            transform: scale(1.2);
+            opacity: 1;
+          }
         }
-        input:-ms-input-placeholder {
-          color: #999;
+
+        .card {
+          position: relative;
+          background: rgba(0, 0, 0, 0.9);
+          width: 100%;
+          max-width: 420px;
+          padding: 45px;
+          border-radius: 15px;
+          border: 2px solid gold;
+          box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+          text-align: center;
+          backdrop-filter: blur(8px);
+          z-index: 1;
+          animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .back-btn {
+          position: absolute;
+          top: 15px;
+          left: 15px;
+          background: transparent;
+          border: 1px solid gold;
+          color: gold;
+          padding: 6px 12px;
+          border-radius: 20px;
+          cursor: pointer;
+          font-size: 12px;
+          transition: 0.3s;
+        }
+
+        .back-btn:hover {
+          background: gold;
+          color: black;
+          box-shadow: 0 0 15px gold;
+        }
+
+        .title {
+          font-size: 26px;
+          margin-bottom: 8px;
+          color: gold;
+          text-shadow: 0 0 15px gold;
+        }
+
+        .subtitle {
+          font-size: 14px;
+          color: #ccc;
+          margin-bottom: 25px;
+          letter-spacing: 1px;
+        }
+
+        input {
+          width: 100%;
+          padding: 12px;
+          margin-bottom: 15px;
+          border-radius: 8px;
+          border: 1px solid #444;
+          background: #111;
+          color: white;
+          font-size: 14px;
+          outline: none;
+          transition: 0.3s;
+        }
+
+        input:focus {
+          border-color: gold;
+          box-shadow: 0 0 10px gold;
+        }
+
+        .primary-btn {
+          width: 100%;
+          padding: 12px;
+          border: none;
+          border-radius: 8px;
+          background: linear-gradient(45deg, #0e1a40, #222f5b);
+          color: white;
+          font-weight: 600;
+          font-size: 15px;
+          cursor: pointer;
+          margin-top: 5px;
+          transition: 0.3s;
+          box-shadow: 0 0 15px rgba(0, 0, 255, 0.5);
+        }
+
+        .primary-btn:hover {
+          transform: scale(1.05);
+          box-shadow: 0 0 25px rgba(0, 0, 255, 0.8);
+        }
+
+        .switch-btn {
+          margin-top: 18px;
+          background: none;
+          border: none;
+          color: gold;
+          font-size: 14px;
+          cursor: pointer;
+          font-weight: 500;
+        }
+
+        .switch-btn:hover {
+          text-shadow: 0 0 10px gold;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
       `}</style>
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        padding: '20px'
-      }}>
-        <div style={{
-          background: 'white',
-          borderRadius: '12px',
-          padding: '40px',
-          maxWidth: '400px',
-          width: '100%',
-          boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)'
-        }}>
-        <h1 style={{
-          fontSize: '2rem',
-          fontWeight: 'bold',
-          marginBottom: '10px',
-          color: '#333',
-          textAlign: 'center'
-        }}>
-          Welcome Back
-        </h1>
-        <p style={{
-          color: '#666',
-          textAlign: 'center',
-          marginBottom: '30px',
-          fontSize: '0.95rem'
-        }}>
-          Sign in to your account or create a new one
-        </p>
-        
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{
-            display: 'block',
-            width: '100%',
-            margin: '15px 0',
-            padding: '12px 16px',
-            border: '2px solid #e0e0e0',
-            borderRadius: '8px',
-            fontSize: '1rem',
-            boxSizing: 'border-box',
-            color: '#000'
-          }}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{
-            display: 'block',
-            width: '100%',
-            margin: '15px 0',
-            padding: '12px 16px',
-            border: '2px solid #e0e0e0',
-            borderRadius: '8px',
-            fontSize: '1rem',
-            boxSizing: 'border-box',
-            color: '#000'
-          }}
-        />
-        
-        <div style={{
-          display: 'flex',
-          gap: '12px',
-          marginTop: '25px'
-        }}>
-          <button
-            onClick={handleSignIn}
-            style={{
-              flex: 1,
-              padding: '12px 24px',
-              background: '#667eea',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '1rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              transition: 'background 0.3s'
-            }}
-            onMouseOver={(e) => e.target.style.background = '#5568d3'}
-            onMouseOut={(e) => e.target.style.background = '#667eea'}
-          >
-            Sign In
-          </button>
-          <button
-            onClick={handleSignUp}
-            style={{
-              flex: 1,
-              padding: '12px 24px',
-              background: '#f0f0f0',
-              color: '#333',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '1rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              transition: 'background 0.3s'
-            }}
-            onMouseOver={(e) => e.target.style.background = '#e0e0e0'}
-            onMouseOut={(e) => e.target.style.background = '#f0f0f0'}
-          >
-            Sign Up
-          </button>
-        </div>
-        
-        {error && (
-          <div style={{
-            marginTop: '20px',
-            padding: '12px',
-            background: error.startsWith('✅') ? '#d4edda' : '#f8d7da',
-            color: error.startsWith('✅') ? '#155724' : '#721c24',
-            borderRadius: '8px',
-            fontSize: '0.9rem',
-            textAlign: 'center'
-          }}>
-            {error}
-          </div>
-        )}
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

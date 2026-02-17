@@ -1,45 +1,39 @@
 
 "use server";
 
-import { GoogleGenAI } from "@google/genai";
+export async function askGemini(question) {
+  const lowerQuestion = question.toLowerCase();
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  // Allow only hostel-related keywords
+  const allowedKeywords = [
+    "hostel",
+    "marks",
+    "percentage",
+    "score",
+    "allot",
+    "admission"
+  ];
 
-export async function askGemini(userPrompt, history) {
-  try {
-    const contents = [];//track history which will given to gemini as input context
+  const isRelated = allowedKeywords.some(keyword =>
+    lowerQuestion.includes(keyword)
+  );
 
-    // add previous conversation
-    if (history && history.length) {
-      for (let i = 0; i < history.length; i++) {
-        const item = history[i];
+  if (!isRelated) {
+    return "❌ I can only answer questions related to the Hostel Admission System (Ravenclaw 🦅 / Gryffindor 🦁 based on marks).";
+  }
 
-        contents.push({  //object push into  array
-          role: "user",
-          parts: [{ text: item.question }],
-        });
+  // Extract marks from question
+  const match = question.match(/\d+/);
 
-        contents.push({
-          role: "model",//store o/p of model
-          parts: [{ text: item.answer }],
-        });
-      }
-    }
+  if (!match) {
+    return "Please provide your percentage marks to know your hostel allotment. Example: I scored 85%.";
+  }
 
-    // add new user question
-    contents.push({
-      role: "user",
-      parts: [{ text: userPrompt }],
-    });
+  const marks = parseInt(match[0]);
 
-    const result = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: contents,
-    });
-
-    return result.text || "No response text.";
-  } catch (error) {
-    console.error("AI Error:", error);
-    return `Error: ${error.message}`;
+  if (marks > 80) {
+    return `🦅 Congratulations! You scored ${marks}%.\nYou are allotted to Hostel Ravenclaw because your marks are above 80%.`;
+  } else {
+    return `🦁 You scored ${marks}%.\nYou are allotted to Hostel Gryffindor because your marks are 80% or below.`;
   }
 }

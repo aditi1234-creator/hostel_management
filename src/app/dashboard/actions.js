@@ -1,33 +1,40 @@
-//BACKEND OF CODE
 
- "use server"
+'use server';
 
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
 
+/* ---------------- LOGOUT ACTION ---------------- */
 export async function logout() {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
-  redirect('/login')
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect('/login');
 }
 
-export async function addNote(formData) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+/* -------- OPTIONAL: SAVE HOSTEL FORM DATA ------- */
+/* Use this only if you later want to store data */
+export async function addHostelApplication(formData) {
+  const supabase = await createClient();
 
-  if (!user) {
-    throw new Error("User not authenticated")
+  const name = formData.get('name');
+  const percentage = Number(formData.get('percentage'));
+
+  const category =
+    percentage > 80 ? 'Hostel Scholar' : 'Hostel Avg Scholar';
+
+  const { error } = await supabase
+    .from('hostel_applications')
+    .insert([
+      {
+        name,
+        percentage,
+        category,
+      },
+    ]);
+
+  if (error) {
+    throw new Error(error.message);
   }
 
-  const title = formData.get('title')
-
-  if (!title || title.trim() === '') {
-    throw new Error('Title is required')
-  }
-
-  await supabase.from('notes').insert({
-    title,
-    user_id: user.id,
-  })
+  redirect('/dashboard');
 }
-
